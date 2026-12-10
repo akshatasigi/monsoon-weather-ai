@@ -1,0 +1,16 @@
+services:
+  ollama:
+    image: ollama/ollama
+    volumes: ["ollama:/root/.ollama"]
+  api:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment: {OLLAMA_URL: "http://ollama:11434"}
+    volumes: ["./data:/app/data", "./models:/app/models", "./outputs:/app/outputs"]
+  ui:
+    build: .
+    command: streamlit run app.py --server.address 0.0.0.0
+    ports: ["127.0.0.1:8501:8501"]
+    environment: {OLLAMA_URL: "http://ollama:11434"}
+    volumes: ["./data:/app/data", "./models:/app/models", "./outputs:/app/outputs"]
+volumes: {ollama: {}}

@@ -1,0 +1,74 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx,booktabs,url,hyperref}
+\newcommand{\todo}[1]{\textbf{[TO FILL: #1]}}
+\title{A Multi-Modal Weather Intelligence and Climate Decision Support Platform for the Indian Southwest Monsoon}
+\author{Akshata Sigi\\MacroEdtech Team GenAI Research 2026}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We describe an open-source platform that forecasts daily rainfall, temperature, humidity, pressure, wind and cloud cover for five Indian cities, analyses satellite imagery, and answers questions through a retrieval-augmented, tool-calling assistant running on a local open-weight language model. \todo{two sentences with the main test-set results}
+\end{abstract}
+
+\section{Introduction and Problem Statement}
+The Southwest Monsoon (June--September) strongly affects India's agriculture, water supply and disaster risk. Users need forecasts that state their uncertainty and explanations grounded in reliable sources. We ask: (RQ1) how much do machine learning and deep learning models improve on persistence and climatology at 1 and 3 days? (RQ2) which observed variables drive rainfall forecasts? (RQ3) can an assistant present these forecasts without inventing numbers?
+
+\section{Literature Review}
+Kumar et al.~\cite{kumar2021} applied a ConvLSTM-based model to short-range Indian summer monsoon rainfall and reported higher skill over the Western Ghats and monsoon trough than over the domain as a whole. Recurrent networks with gated memory~\cite{lstm} and convolutional recurrent networks~\cite{convlstm} are widely used for weather sequences, and the Temporal Fusion Transformer~\cite{tft} adds interpretable attention. Tree ensembles~\cite{breiman} are strong tabular baselines. Retrieval-augmented generation~\cite{rag} grounds language model output in documents.
+\todo{read and add 10--15 further monsoon forecasting studies, with a comparison table and the gap this work addresses}
+
+\section{Dataset Description}
+Daily series for Mumbai, Pune, Solapur, Mangaluru and Kochi, 2010--2025, from the Open-Meteo historical weather API~\cite{openmeteo}, which is based on reanalysis such as ERA5~\cite{era5}. Reanalysis is a model-assimilated estimate, not a station gauge, and can smooth local extremes. Satellite images are MODIS Terra corrected reflectance from NASA GIBS over 8--22$^\circ$N, 68--80$^\circ$E. \todo{missing-value counts and number of images}
+
+\begin{figure}[h]\centering
+\IfFileExists{../outputs/monthly_rainfall.png}{\includegraphics[width=.85\linewidth]{../outputs/monthly_rainfall.png}}{\todo{upload monthly\_rainfall.png}}
+\caption{Mean daily rainfall by month.}\end{figure}
+
+\section{Methodology}
+\subsection{Features}
+For each variable: lags of 1, 2, 3, 7 days, trailing means over 3, 7, 14 days, one-day pressure change, cyclic day of year, latitude and longitude. A feature for day $t$ uses observations up to $t$ only; the target is at $t+h$, $h\in\{1,3\}$.
+\subsection{Models}
+Baselines: persistence and day-of-year climatology. Regression: linear, ridge, lasso, elastic net, decision tree, random forest, extra trees, AdaBoost, gradient boosting, histogram gradient boosting, $k$-NN, support vector and Gaussian process regression (the last two on a random subset), and a multilayer perceptron. Statistical: ARIMA, SARIMAX and Holt--Winters on monthly rainfall. Deep: LSTM, Bi-LSTM, GRU, CNN-LSTM and a Transformer encoder on 14-day windows with a $\log(1+x)$ rainfall target. Vision: pretrained ResNet-18, MobileNetV3 and EfficientNet-B0 embeddings with logistic regression for next-day heavy rain.
+\subsection{Uncertainty and Explainability}
+A 90\% interval is formed from the 90th percentile of absolute validation residuals; test coverage is reported. Time dependence means the usual conformal guarantee does not strictly apply. Drivers are ranked by permutation importance.
+\subsection{GenAI Assistant}
+A planner selects tools (forecast, recent observations, knowledge search), a tool node executes them and a writer composes the answer from tool results only, orchestrated with LangGraph. Documents are chunked and embedded with all-MiniLM-L6-v2 into a FAISS index. The same tools are exposed through the Model Context Protocol. Input guardrails and a safety notice are applied.
+
+\section{Experimental Setup and Metrics}
+Chronological split by target date: training to 2021, validation 2022--2023, test 2024--2025. Models are selected on validation RMSE only. Three-fold expanding-window cross-validation is reported on training data. Metrics: MAE, MSE, RMSE, $R^2$; for heavy rain ($\geq 64.5$ mm/day) precision, recall and critical success index. MAPE is not used because most dry days have zero rainfall.
+
+\section{Results}
+\begin{table}[h]\centering\small
+\IfFileExists{results_table.tex}{\input{results_table.tex}}{\todo{run python -m src.train}}
+\caption{Test performance of the validation-selected model.}\end{table}
+\todo{compare with persistence and climatology from metrics.csv; add deep, statistical, vision and heavy-rain tables; interval coverage}
+
+\begin{figure}[h]\centering
+\IfFileExists{../outputs/importance_rain_h1.png}{\includegraphics[width=.85\linewidth]{../outputs/importance_rain_h1.png}}{\todo{upload importance\_rain\_h1.png}}
+\caption{Permutation importance for next-day rainfall.}\end{figure}
+
+\subsection{Assistant Evaluation}
+\todo{retrieval hit rate from genai\_eval.json on an enlarged question set; manual check of 20 answers for number accuracy and grounding}
+
+\section{Discussion}
+\todo{answer RQ1--RQ3 using the results}
+
+\section{Limitations}
+Five point locations only; reanalysis rather than gauge truth; no large-scale predictors (ENSO, IOD, MJO); daily satellite images are too coarse for cloud tracking; extreme events are rare; the evaluation set for the assistant is small. Object detection and segmentation foundation models were not implemented.
+
+\section{Conclusion and Future Work}
+\todo{conclusion}. Future work: gridded IMD rainfall, INSAT-3D half-hourly imagery, U-Net cloud segmentation, large-scale climate indices.
+
+\begin{thebibliography}{9}
+\bibitem{kumar2021} B. Kumar et al., ``Deep learning based forecasting of Indian summer monsoon rainfall,'' arXiv:2107.04270, 2021.
+\bibitem{lstm} S. Hochreiter and J. Schmidhuber, ``Long short-term memory,'' \emph{Neural Computation}, 9(8), 1997.
+\bibitem{convlstm} X. Shi et al., ``Convolutional LSTM network: a machine learning approach for precipitation nowcasting,'' \emph{NeurIPS}, 2015.
+\bibitem{tft} B. Lim et al., ``Temporal fusion transformers for interpretable multi-horizon time series forecasting,'' \emph{Int. J. Forecasting}, 37(4), 2021.
+\bibitem{breiman} L. Breiman, ``Random forests,'' \emph{Machine Learning}, 45, 2001.
+\bibitem{rag} P. Lewis et al., ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' \emph{NeurIPS}, 2020.
+\bibitem{openmeteo} P. Zippenfenig, ``Open-Meteo.com Weather API,'' Zenodo, 2023.
+\bibitem{era5} H. Hersbach et al., ``The ERA5 global reanalysis,'' \emph{Q. J. R. Meteorol. Soc.}, 146, 2020.
+\end{thebibliography}
+\end{document}

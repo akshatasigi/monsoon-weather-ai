@@ -1,0 +1,18 @@
+\begin{tabular}{llrrrr}
+\hline
+Target & Model (days ahead) & MAE & RMSE & $R^2$ & CV RMSE \\
+\hline
+precipitation\_sum & extra\_trees (1) & 4.68 & 10.45 & 0.50 & 8.41 \\
+precipitation\_sum & ann (3) & 5.55 & 11.84 & 0.35 & 10.25 \\
+temperature\_2m\_mean & ridge (1) & 0.47 & 0.63 & 0.94 & 0.60 \\
+temperature\_2m\_mean & extra\_trees (3) & 0.76 & 1.03 & 0.83 & 1.02 \\
+relative\_humidity\_2m\_mean & hist\_gb (1) & 3.11 & 4.39 & 0.95 & 4.18 \\
+relative\_humidity\_2m\_mean & xgboost (3) & 4.98 & 7.02 & 0.88 & 6.55 \\
+pressure\_msl\_mean & ridge (1) & 0.61 & 0.78 & 0.94 & 0.80 \\
+pressure\_msl\_mean & elastic\_net (3) & 1.12 & 1.46 & 0.79 & 1.51 \\
+wind\_speed\_10m\_max & xgboost (1) & 2.29 & 3.02 & 0.64 & 3.08 \\
+wind\_speed\_10m\_max & hist\_gb (3) & 2.77 & 3.65 & 0.48 & 3.82 \\
+cloud\_cover\_mean & lightgbm (1) & 12.85 & 17.67 & 0.76 & 17.34 \\
+cloud\_cover\_mean & hist\_gb (3) & 16.88 & 21.88 & 0.64 & 21.48 \\
+\hline
+\end{tabular}
